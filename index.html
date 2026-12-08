@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Keylight Studio</title>
+<style>
+* { box-sizing: border-box }
+:root { color-scheme: dark; --bg:#171918; --panel:#202321; --line:#393d38; --muted:#a9ada4; --ink:#f4f3e8; --accent:#ffce83; font:16px/1.5 "DM Sans",system-ui,sans-serif }
+body { margin:0; background:var(--bg); color:var(--ink); min-height:100vh }
+header, main, footer { width:min(940px,calc(100% - 48px)); margin:auto }
+header { height:80px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); font-weight:650; letter-spacing:-.03em }
+.mark { width:27px; height:27px; border-radius:50%; background:repeating-linear-gradient(123deg,var(--accent) 0 3px,transparent 3px 5px) }
+main { padding:clamp(35px,8vh,78px) 0 44px }
+.toolbar,.identity,.cardhead,.slider-label,.actions,.summary { display:flex; align-items:center }
+.toolbar,.cardhead,.slider-label { justify-content:space-between; gap:16px }
+.toolbar { flex-wrap:wrap; margin-bottom:30px }
+h1,h2,p { margin:0 }
+h1 { font-family:"Instrument Serif",Georgia,serif; font-size:clamp(42px,6.6vw,68px); font-weight:400; letter-spacing:-.055em; line-height:1.04 }
+.summary { gap:8px; color:var(--muted); font-size:.86rem; margin-top:12px }
+.dot { height:7px; width:7px; border-radius:50%; background:#85897f }
+.dot.active { background:#b9da9c }
+.actions { gap:8px; flex-wrap:wrap }
+button,input { font:inherit }
+button { border:1px solid #474c45; border-radius:7px; background:#282c28; color:var(--ink); padding:10px 15px; cursor:pointer; font-size:.87rem; font-weight:620 }
+button:hover { background:#343935 }
+button.primary { background:var(--accent); color:#2b2317; border-color:var(--accent) }
+button.primary:hover { background:#ffe0aa }
+button:disabled { opacity:.55; cursor:wait }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+#rack { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr)); gap:16px }
+.card,.empty,.add-panel { border:1px solid var(--line); border-radius:13px; background:var(--panel) }
+.card { padding:25px; min-width:0 }
+.identity { gap:13px; min-width:0 }
+.identity div { min-width:0 }
+h2 { font-size:1.12rem; font-weight:620; letter-spacing:-.035em; overflow-wrap:anywhere }
+.address,footer,.scale,.small { color:var(--muted); font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.75rem }
+.address { overflow-wrap:anywhere }
+.lamp-icon { display:inline-block; flex:none; width:33px; height:26px; border:2px solid #999e90; border-radius:5px; position:relative; margin-bottom:5px }
+.lamp-icon::after { content:""; position:absolute; width:11px; height:5px; border-bottom:2px solid #999e90; border-left:2px solid #999e90; bottom:-8px; left:13px }
+.card.is-on .lamp-icon { border-color:var(--accent); background:linear-gradient(125deg,#ffc679,#ffe9bb) }
+.switch { display:flex; align-items:center; gap:6px; justify-content:center; min-width:65px; padding:7px 10px; white-space:nowrap }
+.switch::before { content:""; width:7px; height:7px; border-radius:50%; background:#898e84 }
+.switch[aria-pressed=true] { border-color:#766447; color:var(--accent) }
+.switch[aria-pressed=true]::before { background:var(--accent) }
+.sliders { margin-top:24px; padding-top:19px; border-top:1px solid var(--line) }
+.control + .control { margin-top:20px }
+.slider-label { font-size:.89rem; font-weight:550 }
+output { color:var(--accent); font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums }
+input[type=range] { appearance:none; width:100%; height:24px; margin:9px 0 0; background:transparent; cursor:pointer; accent-color:var(--accent) }
+input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:4px; background:var(--track) }
+input[type=range]::-moz-range-track { height:5px; border-radius:4px; background:var(--track) }
+input[type=range]::-webkit-slider-thumb { appearance:none; width:17px; height:17px; margin-top:-6px; border-radius:50%; border:2px solid #fff4dc; background:#262923; box-shadow:0 0 0 2px var(--panel) }
+input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; border:2px solid #fff4dc; background:#262923 }
+input:disabled { opacity:.55 }
+.scale { display:flex; justify-content:space-between; font-size:.68rem }
+.empty { padding:52px 25px; text-align:center; background:radial-gradient(ellipse at 50% 20%,#2d3029,transparent 52%),var(--panel) }
+.empty h2 { font-size:1.3rem; margin:17px 0 5px }
+.empty p { max-width:42ch; margin:auto; color:var(--muted); font-size:.91rem }
+.fixture { display:block; width:80px; height:55px; border:3px solid #777b6e; border-radius:8px; background:repeating-linear-gradient(90deg,transparent 0 4px,#53564c 4px 5px),linear-gradient(125deg,#65695b,#454940); margin:0 auto 29px; transform:rotate(-8deg); position:relative }
+.fixture::after { content:""; position:absolute; height:14px; width:4px; background:#777b6e; left:37px; bottom:-17px }
+.add-panel { margin-bottom:16px; padding:22px }
+.fields { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-top:14px }
+.fields label { display:grid; gap:5px; font-size:.82rem }
+.fields label:first-child { flex:1 1 200px }
+input:not([type=range]) { color:var(--ink); padding:9px 11px; border:1px solid #51574f; border-radius:6px; background:#191c19; width:100%; min-width:0 }
+#port { width:6.5rem }
+.error { color:#ffc3ab; font-size:.87rem; margin-top:12px }
+#alert:not(:empty) { margin:0 0 16px; padding:10px 14px; border-left:2px solid #e6a184; background:#302722 }
+footer { border-top:1px solid var(--line); padding:15px 0 28px }
+[hidden] { display:none!important }
+@media(max-width:550px) { header,main,footer { width:calc(100% - 32px) } header { height:62px } .toolbar { align-items:start; flex-direction:column; gap:23px } .card { padding:19px } }
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true"></span>Keylight Studio</header>
+<main>
+<div class="toolbar">
+  <div><h1>Studio lights</h1><p class="summary" role="status"><span id="dot" class="dot"></span><span id="summary">Connecting…</span></p></div>
+  <div class="actions"><button id="scan" type="button">Discover lights</button><button id="add" class="primary" type="button" aria-controls="manual" aria-expanded="false">+ Add by IP</button></div>
+</div>
+<form id="manual" class="add-panel" hidden>
+  <h2>Connect a light</h2>
+  <div class="fields"><label>IP address or hostname<input id="host" required placeholder="e.g. 192.168.1.42" autocomplete="off" spellcheck="false"></label><label>Port<input id="port" type="number" min="1" max="65535" placeholder="9123"></label><button class="primary" id="connect">Connect</button></div>
+  <p class="error" id="form-error" role="alert"></p>
+</form>
+<p id="alert" class="error" role="alert"></p>
+<section id="rack" aria-label="Lights"></section>
+<section class="empty" id="empty" hidden><span class="fixture" aria-hidden="true"></span><h2>No lights found</h2><p>Connect to the same Wi-Fi as your lights and try discovery again, or enter a light’s IP address from your router’s device list.</p></section>
+</main>
+<footer>Elgato Key Light controller</footer>
+<template id="light-card">
+<article class="card">
+  <div class="cardhead"><div class="identity"><span class="lamp-icon" aria-hidden="true"></span><div><h2></h2><p class="address"></p></div></div><button type="button" class="switch"></button></div>
+  <div class="sliders">
+    <div class="control"><label><span class="slider-label">Brightness <output></output></span><input type="range" min="1" max="100" step="1" data-key="brightness" aria-label="Brightness"></label><div class="scale"><span>1%</span><span>100%</span></div></div>
+    <div class="control"><label><span class="slider-label">Color temperature <output></output></span><input type="range" min="2900" max="7000" step="1" data-key="kelvin" aria-label="Color temperature" style="--track:linear-gradient(90deg,#f3aa67,#ebe2c6,#accbe7)"></label><div class="scale"><span>Warm</span><span>Cool</span></div></div>
+  </div>
+  <p class="error" role="alert" hidden></p>
+</article>
+</template>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rack = byId('rack');
+const manual = byId('manual');
+let lights = new Map();
+let busy = false;
+let writes = 0;
+
+async function request(path, data) {
+  const options = data === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)};
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok || result.error) throw new Error(result.error || 'The controller could not complete the request.');
+  return result;
+}
+function setButtons() {
+  byId('scan').disabled = busy || writes > 0;
+  byId('connect').disabled = busy || writes > 0;
+}
+function updateSummary() {
+  const connected = [...lights.values()].filter(light => !light.error).length;
+  byId('summary').textContent = connected + (connected === 1 ? ' light connected' : ' lights connected');
+  byId('dot').classList.toggle('active', connected > 0);
+  byId('empty').hidden = lights.size > 0;
+}
+function showValue(input) {
+  const isBrightness = input.dataset.key === 'brightness';
+  const display = isBrightness ? input.value + '%' : Number(input.value).toLocaleString() + ' K';
+  input.parentElement.querySelector('output').textContent = display;
+  input.setAttribute('aria-valuetext', display);
+  if (isBrightness) input.style.setProperty('--track', 'linear-gradient(90deg,#eac383 ' + input.value + '%,#484c43 ' + input.value + '%)');
+}
+function makeCard(initial) {
+  let light = initial;
+  let saving = false;
+  const card = byId('light-card').content.firstElementChild.cloneNode(true);
+  const power = card.querySelector('.switch');
+  const inputs = [...card.querySelectorAll('input')];
+  const error = card.querySelector('.error');
+  function paint(message) {
+    card.querySelector('h2').textContent = light.name || 'Key Light';
+    card.querySelector('.address').textContent = light.host + ':' + light.port;
+    card.classList.toggle('is-on', Boolean(light.on) && !light.error);
+    power.textContent = light.error ? 'Offline' : (light.on ? 'On' : 'Off');
+    power.setAttribute('aria-pressed', String(Boolean(light.on)));
+    power.setAttribute('aria-label', 'Power for ' + (light.name || 'Key Light'));
+    power.disabled = saving || Boolean(light.error);
+    for (const input of inputs) {
+      input.disabled = saving || Boolean(light.error);
+      if (light[input.dataset.key] != null) input.value = light[input.dataset.key];
+      showValue(input);
+      if (light.error) input.parentElement.querySelector('output').textContent = '—';
+    }
+    error.textContent = message || light.error || '';
+    error.hidden = !error.textContent;
+  }
+  async function save(change) {
+    if (busy || saving) { paint(); return; }
+    const focused = card.contains(document.activeElement) ? document.activeElement : null;
+    saving = true;
+    writes++;
+    setButtons();
+    [power,...inputs].forEach(control => control.disabled = true);
+    let message = '';
+    try {
+      light = (await request('/api/light/' + encodeURIComponent(light.id), change)).light;
+      lights.set(light.id,light);
+    } catch (e) { message = 'Could not update light. ' + e.message; }
+    finally {
+      saving = false;
+      writes--;
+      setButtons();
+      paint(message);
+      updateSummary();
+      if (focused && document.activeElement === document.body) focused.focus({preventScroll:true});
+    }
+  }
+  power.onclick = () => save({on:!light.on});
+  for (const input of inputs) {
+    input.oninput = () => showValue(input);
+    input.onchange = () => save({[input.dataset.key]:Number(input.value)});
+  }
+  paint();
+  return card;
+}
+function render() {
+  rack.replaceChildren(...[...lights.values()].map(makeCard));
+  updateSummary();
+}
+async function scan(firstLoad) {
+  busy = true;
+  setButtons();
+  rack.inert = true;
+  byId('alert').textContent = '';
+  byId('scan').textContent = 'Discovering…';
+  byId('summary').textContent = 'Looking for lights…';
+  try {
+    if (firstLoad) {
+      const known = (await request('/api/lights')).lights;
+      lights = new Map(known.map(light => [light.id,light]));
+      if (known.length) render();
+    }
+    const found = (await request('/api/discover',{})).lights;
+    lights = new Map(found.map(light => [light.id,light]));
+  } catch (e) { byId('alert').textContent = 'Could not load lights. ' + e.message; }
+  finally { busy = false; rack.inert = false; byId('scan').textContent = 'Discover lights'; setButtons(); render(); }
+}
+byId('scan').onclick = () => scan(false);
+byId('add').onclick = () => {
+  manual.hidden = !manual.hidden;
+  byId('add').setAttribute('aria-expanded', String(!manual.hidden));
+  if (!manual.hidden) byId('host').focus();
+};
+manual.onsubmit = async event => {
+  event.preventDefault();
+  if (busy || writes) return;
+  busy = true;
+  rack.inert = true;
+  setButtons();
+  byId('form-error').textContent = '';
+  byId('connect').textContent = 'Connecting…';
+  try {
+    const data = {host:byId('host').value.trim()};
+    if (byId('port').value) data.port = Number(byId('port').value);
+    const {light} = await request('/api/add',data);
+    lights.set(light.id,light);
+    byId('alert').textContent = '';
+    manual.reset();
+    manual.hidden = true;
+    byId('add').setAttribute('aria-expanded','false');
+    byId('add').focus();
+    render();
+  } catch (e) { byId('form-error').textContent = e.message; }
+  finally { busy = false; rack.inert = false; setButtons(); byId('connect').textContent = 'Connect'; }
+};
+scan(true);
+</script>
+</body>
+</html>
